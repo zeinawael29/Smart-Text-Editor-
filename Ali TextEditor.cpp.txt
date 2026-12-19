@@ -1,0 +1,71 @@
+#include "TextEditor.h"
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <cctype>
+using namespace std;
+
+void TextEditor::displayText() {
+    cout << endl << "----- Current Text -----" << endl;
+
+    if (text.empty())
+        cout << "(The editor is empty)" << endl;
+    else
+        cout << text << endl;
+
+    cout << "------------------------" << endl;
+}
+
+void TextEditor::clearText() {
+    if (text.empty()) {
+        cout << "The editor is already empty." << endl;
+        return;
+    }
+
+    saveCurrentState();
+    text.clear();
+    rebuildStructures();
+    saveToFile();
+
+    cout << "Text cleared." << endl;
+}
+
+void TextEditor::undo() {
+    if (undoStack.empty()) {
+        cout << "There is nothing to undo." << endl;
+        return;
+    }
+
+    redoStack.push(text);
+    text = undoStack.top();
+    undoStack.pop();
+
+    rebuildStructures();
+    saveToFile();
+
+    cout << "Undo completed." << endl;
+}
+
+void TextEditor::searchText() {
+    string pattern;
+
+    cout << "Enter the word or phrase to search for: ";
+    getline(cin, pattern);
+
+    if (suffixTree.search(pattern))
+        cout << "Found! The text contains \"" << pattern << "\"." << endl;
+    else
+        cout << "Not found." << endl;
+}
+
+void TextEditor::saveToFile() {
+    ofstream outputFile("editor_text.txt");
+
+    if (!outputFile.is_open()) {
+        cout << "Could not save the file." << endl;
+        return;
+    }
+
+    outputFile << text;
+    outputFile.close();
+}
